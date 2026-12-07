@@ -467,9 +467,9 @@
         <input type="text" id="captionInput" placeholder="e.g. Vacation photo backup" />
       </div>
       <div class="dropzone" id="dropzone">
-        <input type="file" id="fileInput" />
-        <div class="dropzone-title">Tap to choose a file or drag &amp; drop</div>
-        <div class="dropzone-sub">Files are split into chunks in your browser and posted to your Discord webhook.</div>
+        <input type="file" id="fileInput" multiple />
+        <div class="dropzone-title">Tap to choose file(s) or drag &amp; drop</div>
+        <div class="dropzone-sub">Select one or multiple files. Each file is split into chunks and posted to your Discord webhook.</div>
       </div>
       <div class="progress-wrap" id="uploadProgressWrap" hidden>
         <progress id="uploadProgress" value="0" max="100"></progress>
@@ -599,32 +599,40 @@
       e.preventDefault();
       dropzone.classList.remove('dragover');
       if (e.dataTransfer.files.length > 0) {
-        handleFileUpload(e.dataTransfer.files[0]);
+        handleFilesUpload(Array.from(e.dataTransfer.files));
       }
     });
 
     fileInput.addEventListener('change', () => {
       if (fileInput.files.length > 0) {
-        handleFileUpload(fileInput.files[0]);
+        handleFilesUpload(Array.from(fileInput.files));
         fileInput.value = '';
       }
     });
 
-    async function handleFileUpload(file) {
+    async function handleFilesUpload(files) {
       const webhookUrl = (webhookInput.value || localStorage.getItem(STORAGE_WEBHOOK_KEY) || '').trim();
       if (!webhookUrl) {
         showToast('Save your Discord Webhook URL first.', 'error');
         return;
       }
 
+      const totalFiles = files.length;
+      for (let f = 0; f < totalFiles; f++) {
+        await uploadSingleFile(files[f], webhookUrl, f + 1, totalFiles);
+      }
+    }
+
+    async function uploadSingleFile(file, webhookUrl, fileIndex, totalFiles) {
       const chunkSize = Number(chunkSizeSelect.value);
       const totalChunks = Math.max(1, Math.ceil(file.size / chunkSize));
       const caption = captionInput.value.trim();
       const chunkUrls = [];
+      const filePrefix = totalFiles > 1 ? `[File ${fileIndex}/${totalFiles}] ` : '';
 
       uploadProgressWrap.hidden = false;
       uploadProgress.value = 0;
-      uploadStatusText.textContent = `Uploading 0 / ${totalChunks} parts...`;
+      uploadStatusText.textContent = `${filePrefix}Uploading 0 / ${totalChunks} parts...`;
       uploadPercentText.textContent = '0%';
 
       try {
@@ -656,7 +664,7 @@
 
           const pct = Math.round(((i + 1) / totalChunks) * 100);
           uploadProgress.value = pct;
-          uploadStatusText.textContent = `Uploaded ${i + 1} / ${totalChunks} parts`;
+          uploadStatusText.textContent = `${filePrefix}Uploaded ${i + 1} / ${totalChunks} parts`;
           uploadPercentText.textContent = `${pct}%`;
         }
 
@@ -673,7 +681,7 @@
         showToast(`Uploaded ${file.name} (${totalChunks} part${totalChunks > 1 ? 's' : ''}).`, 'success');
       } catch (err) {
         console.error(err);
-        showToast(`Upload failed: ${err.message}`, 'error');
+        showToast(`Upload failed for ${file.name}: ${err.message}`, 'error');
       }
     }
 
