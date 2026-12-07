@@ -6,21 +6,52 @@
   <title>Discord Webhook Vault</title>
   <style>
     :root {
-      --bg-base: #0f1117;
-      --bg-surface: #181b24;
-      --bg-elevated: #222633;
-      --border-subtle: rgba(255, 255, 255, 0.08);
-      --border-focus: #5865f2;
-      --text-primary: #f2f3f5;
-      --text-secondary: #a1a7b5;
-      --accent: #5865f2;
-      --accent-hover: #4752c4;
-      --success: #23a55a;
-      --danger: #da373c;
-      --radius-md: 12px;
-      --radius-lg: 16px;
+      --bg-base: #070913;
+      --bg-gradient:
+        radial-gradient(at 12% 15%, rgba(88, 101, 242, 0.42) 0px, transparent 52%),
+        radial-gradient(at 88% 12%, rgba(10, 132, 255, 0.34) 0px, transparent 48%),
+        radial-gradient(at 78% 82%, rgba(175, 82, 222, 0.28) 0px, transparent 52%),
+        radial-gradient(at 18% 85%, rgba(48, 209, 88, 0.16) 0px, transparent 48%),
+        linear-gradient(160deg, #070913 0%, #0e1326 50%, #090b16 100%);
+      --bg-surface: rgba(28, 30, 42, 0.68);
+      --bg-elevated: rgba(44, 47, 64, 0.62);
+      --bg-input: rgba(18, 20, 30, 0.65);
+      --border-subtle: rgba(255, 255, 255, 0.12);
+      --border-focus: #0a84ff;
+      --text-primary: #f5f5f7;
+      --text-secondary: #a1a1aa;
+      --accent: #0a84ff;
+      --accent-hover: #0070e0;
+      --success: #30d158;
+      --danger: #ff453a;
+      --shadow-card: 0 12px 36px rgba(0, 0, 0, 0.35);
+      --radius-md: 14px;
+      --radius-lg: 22px;
       --target-size: 24px;
       color-scheme: dark;
+    }
+
+    :root[data-theme="light"] {
+      --bg-base: #eef2ff;
+      --bg-gradient:
+        radial-gradient(at 12% 15%, rgba(88, 101, 242, 0.26) 0px, transparent 52%),
+        radial-gradient(at 88% 12%, rgba(0, 122, 255, 0.22) 0px, transparent 48%),
+        radial-gradient(at 78% 82%, rgba(175, 82, 222, 0.18) 0px, transparent 52%),
+        radial-gradient(at 18% 85%, rgba(52, 199, 89, 0.14) 0px, transparent 48%),
+        linear-gradient(160deg, #eef2ff 0%, #f5f7ff 50%, #e9ecfb 100%);
+      --bg-surface: rgba(255, 255, 255, 0.72);
+      --bg-elevated: rgba(255, 255, 255, 0.85);
+      --bg-input: rgba(118, 118, 128, 0.12);
+      --border-subtle: rgba(60, 60, 67, 0.14);
+      --border-focus: #007aff;
+      --text-primary: #1c1c1e;
+      --text-secondary: #636366;
+      --accent: #007aff;
+      --accent-hover: #0062cc;
+      --success: #34c759;
+      --danger: #ff3b30;
+      --shadow-card: 0 8px 28px rgba(0, 0, 0, 0.08);
+      color-scheme: light;
     }
 
     @media (pointer: coarse) {
@@ -40,11 +71,14 @@
     body {
       margin: 0;
       min-block-size: 100dvh;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg-base);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-base);
+      background-image: var(--bg-gradient);
+      background-attachment: fixed;
       color: var(--text-primary);
       line-height: 1.5;
       overflow-wrap: break-word;
+      transition: background-color 0.25s ease, color 0.25s ease;
       padding: max(1rem, env(safe-area-inset-top, 0px)) max(1rem, env(safe-area-inset-right, 0px)) max(2rem, env(safe-area-inset-bottom, 0px)) max(1rem, env(safe-area-inset-left, 0px));
     }
 
@@ -106,9 +140,12 @@
 
     .card {
       background: var(--bg-surface);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-lg);
       padding: 1.25rem;
+      box-shadow: var(--shadow-card);
       container: card / inline-size;
     }
 
@@ -143,13 +180,29 @@
     input[type="password"],
     select {
       inline-size: 100%;
-      padding: 0.6rem 0.85rem;
+      padding: 0.65rem 0.9rem;
       border-radius: var(--radius-md);
       border: 1px solid var(--border-subtle);
-      background: var(--bg-elevated);
+      background: var(--bg-input);
       color: var(--text-primary);
       outline: none;
-      transition: border-color 0.15s ease;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    select {
+      appearance: none;
+      -webkit-appearance: none;
+      padding-inline-end: 2.4rem;
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238e8e93' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.8rem center;
+      background-size: 1rem;
+    }
+
+    select option {
+      background: var(--bg-base);
+      color: var(--text-primary);
     }
 
     input:focus, select:focus {
@@ -426,9 +479,10 @@
     <header class="header">
       <div class="header-title">
         <span>Discord Webhook Vault</span>
-        <span class="badge">Client-Side</span>
+        <span class="badge">Client-Side</span><span class="badge">Beta</span>
       </div>
       <div class="toolbar">
+        <button type="button" id="themeBtn" aria-label="Toggle light or dark mode"> Light</button>
         <button type="button" id="exportBtn">Export Index</button>
         <button type="button" id="importBtn">Import Index</button>
         <input type="file" id="importFile" accept="application/json" hidden />
@@ -505,7 +559,9 @@
   <script>
     const STORAGE_WEBHOOK_KEY = 'discord_vault_webhook_url';
     const STORAGE_INDEX_KEY = 'discord_vault_index_v1';
+    const STORAGE_THEME_KEY = 'discord_vault_theme';
 
+    const themeBtn = document.getElementById('themeBtn');
     const webhookInput = document.getElementById('webhookUrl');
     const toggleWebhookBtn = document.getElementById('toggleWebhookBtn');
     const saveWebhookBtn = document.getElementById('saveWebhookBtn');
@@ -564,7 +620,21 @@
       renderVault();
     }
 
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem(STORAGE_THEME_KEY, theme);
+      themeBtn.textContent = theme === 'light' ? ' Dark' : ' Light';
+    }
+
+    themeBtn.addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme') || 'dark';
+      applyTheme(current === 'light' ? 'dark' : 'light');
+    });
+
     function init() {
+      const savedTheme = localStorage.getItem(STORAGE_THEME_KEY) ||
+        (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      applyTheme(savedTheme);
       const savedUrl = localStorage.getItem(STORAGE_WEBHOOK_KEY) || '';
       webhookInput.value = savedUrl;
       renderVault();
