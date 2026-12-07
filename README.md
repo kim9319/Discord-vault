@@ -1,4 +1,4 @@
-# Discord-webhook
+# Discord-vault
 # [Discord Webhook Vault](https://kim9319.github.io/Discord-webhook/)
 
 > **Disclaimer:** This project was built **just for fun** as a personal experiment. It is not intended for production use, mission-critical backups, or bypassing platform limits. Use it at your own risk and always follow Discord's Terms of Service.
