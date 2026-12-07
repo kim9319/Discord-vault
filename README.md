@@ -1,1 +1,23 @@
 # Discord-webhook
+# [Discord Webhook Vault](https://kim9319.github.io/Discord-webhook/)
+
+> **Disclaimer:** This project was built **just for fun** as a personal experiment. It is not intended for production use, mission-critical backups, or bypassing platform limits. Use it at your own risk and always follow Discord's Terms of Service.
+
+A lightweight, mobile-friendly, client-side web app that splits files into chunks in your browser, uploads them via a Discord Webhook, and lets you fetch and reassemble them later.
+
+## Features
+- **100% Client-Side:** Runs in the browser using `Blob.slice()`, `fetch()`, and `localStorage`—no backend required.
+- **Mobile-Friendly:** Responsive layout with touch-friendly controls.
+- **Chunked Uploads:** Splits larger files into 5 MB, 8 MB, or 20 MB parts.
+- **Fetch & Preview:** Reassembles uploaded parts in-browser to preview images/videos or download the original file.
+- **Index Export/Import:** Export and import `discord_vault_index.json` to move your file list between devices.
+
+## Usage
+1. Open `web/index.html` in your browser (or host it on GitHub Pages / Netlify / Cloudflare Pages).
+2. Paste your Discord Webhook URL in **Webhook Settings** and click **Save**.
+3. Select or drop a file to split and upload it.
+4. Use **Fetch Image** / **Download** under **Stored Files** to retrieve your file.
+
+## Notes
+- Your Webhook URL and file index are stored locally in your browser's `localStorage`.
+- Never share your Webhook URL publicly—anyone with the URL can post to that Discord channel.
