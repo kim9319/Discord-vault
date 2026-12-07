@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Discord Webhook Vault</title>
+  <style>
+    :root {
+      --bg-base: #0f1117;
+      --bg-surface: #181b24;
+      --bg-elevated: #222633;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-focus: #5865f2;
+      --text-primary: #f2f3f5;
+      --text-secondary: #a1a7b5;
+      --accent: #5865f2;
+      --accent-hover: #4752c4;
+      --success: #23a55a;
+      --danger: #da373c;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --target-size: 24px;
+      color-scheme: dark;
+    }
+
+    @media (pointer: coarse) {
+      :root {
+        --target-size: 44px;
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-padding-bottom: calc(3.5rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    body {
+      margin: 0;
+      min-block-size: 100dvh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-base);
+      color: var(--text-primary);
+      line-height: 1.5;
+      overflow-wrap: break-word;
+      padding: max(1rem, env(safe-area-inset-top, 0px)) max(1rem, env(safe-area-inset-right, 0px)) max(2rem, env(safe-area-inset-bottom, 0px)) max(1rem, env(safe-area-inset-left, 0px));
+    }
+
+    h1, h2, h3 {
+      text-wrap: balance;
+      margin: 0;
+    }
+
+    p, li {
+      text-wrap: pretty;
+    }
+
+    :where(button, select, input, [role="button"]) {
+      min-block-size: var(--target-size);
+      min-inline-size: var(--target-size);
+      font: inherit;
+    }
+
+    .app-shell {
+      max-inline-size: 56rem;
+      margin-inline: auto;
+      display: grid;
+      gap: 1.25rem;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-block: 0.5rem;
+    }
+
+    .header-title {
+      font-size: clamp(1.35rem, 1rem + 1.5vw, 1.85rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      background: rgba(88, 101, 242, 0.18);
+      color: #99a3ff;
+      border: 1px solid rgba(88, 101, 242, 0.35);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      container: card / inline-size;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-block-end: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .field-group {
+      display: grid;
+      gap: 0.45rem;
+      margin-block-end: 0.9rem;
+    }
+
+    .field-group:last-child {
+      margin-block-end: 0;
+    }
+
+    label {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    input[type="text"],
+    input[type="url"],
+    input[type="password"],
+    select {
+      inline-size: 100%;
+      padding: 0.6rem 0.85rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--border-focus);
+    }
+
+    .row-inline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+    }
+
+    .row-inline > input {
+      flex: 1 1 14rem;
+    }
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.55rem 1rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    button:hover:not(:disabled) {
+      background: #2c3142;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-danger {
+      background: rgba(218, 55, 60, 0.14);
+      border-color: rgba(218, 55, 60, 0.35);
+      color: #ff8084;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: rgba(218, 55, 60, 0.25);
+    }
+
+    .dropzone {
+      position: relative;
+      border: 2px dashed rgba(88, 101, 242, 0.45);
+      border-radius: var(--radius-lg);
+      padding: 2rem 1.25rem;
+      text-align: center;
+      background: rgba(88, 101, 242, 0.05);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .dropzone.dragover {
+      background: rgba(88, 101, 242, 0.14);
+      border-color: var(--accent);
+    }
+
+    .dropzone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      inline-size: 100%;
+      block-size: 100%;
+    }
+
+    .dropzone-title {
+      font-weight: 600;
+      font-size: 1rem;
+      margin-block-end: 0.25rem;
+    }
+
+    .dropzone-sub {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .progress-wrap {
+      margin-block-start: 1rem;
+      display: grid;
+      gap: 0.4rem;
+    }
+
+    progress {
+      inline-size: 100%;
+      block-size: 0.65rem;
+      border-radius: 999px;
+      overflow: hidden;
+      accent-color: var(--accent);
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .vault-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-block-end: 0.9rem;
+    }
+
+    .vault-controls input[type="search"] {
+      flex: 2 1 12rem;
+      inline-size: 100%;
+      padding: 0.6rem 0.85rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      outline: none;
+    }
+
+    .vault-controls input[type="search"]:focus {
+      border-color: var(--border-focus);
+    }
+
+    .vault-controls select {
+      flex: 1 1 10rem;
+    }
+
+    .vault-list {
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .vault-item {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 0.9rem 1rem;
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .vault-header-row {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      min-inline-size: 0;
+    }
+
+    .type-pill {
+      flex-shrink: 0;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 0.18rem 0.45rem;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+
+    @container card (inline-size > 36rem) {
+      .vault-item {
+        grid-template-columns: 1fr auto;
+        align-items: center;
+      }
+    }
+
+    .vault-info {
+      min-inline-size: 0;
+    }
+
+    .vault-name {
+      font-weight: 600;
+      font-size: 0.95rem;
+      overflow-wrap: anywhere;
+    }
+
+    .vault-meta {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-block-start: 0.2rem;
+    }
+
+    .vault-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .preview-box {
+      margin-block-start: 0.75rem;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: #0b0d12;
+      border: 1px solid var(--border-subtle);
+      padding: 0.75rem;
+      display: grid;
+      gap: 0.6rem;
+    }
+
+    .preview-box img,
+    .preview-box video {
+      max-inline-size: 100%;
+      max-block-size: 60dvh;
+      block-size: auto;
+      border-radius: 8px;
+      margin-inline: auto;
+      display: block;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    .toast-region {
+      position: fixed;
+      inset-block-end: max(1rem, env(safe-area-inset-bottom, 0px));
+      inset-inline-end: max(1rem, env(safe-area-inset-right, 0px));
+      inset-inline-start: auto;
+      inset-block-start: auto;
+      margin: 0;
+      padding: 0;
+      border: none;
+      background: transparent;
+      max-inline-size: min(24rem, calc(100dvw - 2rem));
+      display: grid;
+      gap: 0.5rem;
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      border-inline-start: 4px solid var(--accent);
+      border-radius: var(--radius-md);
+      padding: 0.75rem 1rem;
+      font-size: 0.875rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .toast.success { border-inline-start-color: var(--success); }
+    .toast.error { border-inline-start-color: var(--danger); }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="header">
+      <div class="header-title">
+        <span>Discord Webhook Vault</span>
+        <span class="badge">Client-Side</span>
+      </div>
+      <div class="toolbar">
+        <button type="button" id="exportBtn">Export Index</button>
+        <button type="button" id="importBtn">Import Index</button>
+        <input type="file" id="importFile" accept="application/json" hidden />
+      </div>
+    </header>
+
+    <section class="card" aria-labelledby="webhook-heading">
+      <h2 class="card-title" id="webhook-heading">Webhook Settings</h2>
+      <div class="field-group">
+        <label for="webhookUrl">Discord Webhook URL</label>
+        <div class="row-inline">
+          <input
+            type="password"
+            id="webhookUrl"
+            placeholder="https://discord.com/api/webhooks/..."
+            autocomplete="off"
+          />
+          <button type="button" id="toggleWebhookBtn" aria-label="Show or hide webhook URL">Show</button>
+          <button type="button" id="saveWebhookBtn" class="btn-primary">Save</button>
+        </div>
+      </div>
+      <div class="field-group">
+        <label for="chunkSize">Chunk Size (per Discord message)</label>
+        <select id="chunkSize">
+          <option value="5242880">5 MB (Safe for all servers)</option>
+          <option value="8388608" selected>8 MB (Standard Discord limit)</option>
+          <option value="20971520">20 MB (Boosted / Nitro)</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="upload-heading">
+      <h2 class="card-title" id="upload-heading">Split &amp; Upload File</h2>
+      <div class="field-group">
+        <label for="captionInput">Optional Message Caption</label>
+        <input type="text" id="captionInput" placeholder="e.g. Vacation photo backup" />
+      </div>
+      <div class="dropzone" id="dropzone">
+        <input type="file" id="fileInput" />
+        <div class="dropzone-title">Tap to choose a file or drag &amp; drop</div>
+        <div class="dropzone-sub">Files are split into chunks in your browser and posted to your Discord webhook.</div>
+      </div>
+      <div class="progress-wrap" id="uploadProgressWrap" hidden>
+        <progress id="uploadProgress" value="0" max="100"></progress>
+        <div class="progress-meta">
+          <span id="uploadStatusText">Preparing...</span>
+          <span id="uploadPercentText">0%</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="vault-heading">
+      <h2 class="card-title" id="vault-heading">
+        <span>Stored Files</span>
+        <span id="fileCountBadge" class="badge">0 files</span>
+      </h2>
+      <div class="vault-controls">
+        <input type="search" id="searchInput" placeholder="Search files by name or type..." aria-label="Search stored files" />
+        <select id="sortSelect" aria-label="Sort stored files">
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+          <option value="name-asc">Name (A → Z)</option>
+          <option value="name-desc">Name (Z → A)</option>
+          <option value="size-desc">Size (Largest)</option>
+          <option value="size-asc">Size (Smallest)</option>
+        </select>
+      </div>
+      <div id="vaultList" class="vault-list"></div>
+    </section>
+  </main>
+
+  <div id="toastRegion" class="toast-region" popover="manual" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_WEBHOOK_KEY = 'discord_vault_webhook_url';
+    const STORAGE_INDEX_KEY = 'discord_vault_index_v1';
+
+    const webhookInput = document.getElementById('webhookUrl');
+    const toggleWebhookBtn = document.getElementById('toggleWebhookBtn');
+    const saveWebhookBtn = document.getElementById('saveWebhookBtn');
+    const chunkSizeSelect = document.getElementById('chunkSize');
+    const captionInput = document.getElementById('captionInput');
+    const dropzone = document.getElementById('dropzone');
+    const fileInput = document.getElementById('fileInput');
+    const uploadProgressWrap = document.getElementById('uploadProgressWrap');
+    const uploadProgress = document.getElementById('uploadProgress');
+    const uploadStatusText = document.getElementById('uploadStatusText');
+    const uploadPercentText = document.getElementById('uploadPercentText');
+    const vaultList = document.getElementById('vaultList');
+    const fileCountBadge = document.getElementById('fileCountBadge');
+    const searchInput = document.getElementById('searchInput');
+    const sortSelect = document.getElementById('sortSelect');
+    const exportBtn = document.getElementById('exportBtn');
+    const importBtn = document.getElementById('importBtn');
+    const importFile = document.getElementById('importFile');
+    const toastRegion = document.getElementById('toastRegion');
+
+    function showToast(message, type = 'info') {
+      if (!toastRegion.matches(':popover-open')) {
+        try { toastRegion.showPopover(); } catch (_) {}
+      }
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.textContent = message;
+      toastRegion.appendChild(toast);
+      setTimeout(() => {
+        toast.remove();
+        if (toastRegion.children.length === 0 && toastRegion.matches(':popover-open')) {
+          try { toastRegion.hidePopover(); } catch (_) {}
+        }
+      }, 3600);
+    }
+
+    function formatBytes(bytes) {
+      if (bytes === 0) return '0 B';
+      const k = 1024;
+      const sizes = ['B', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return `${(bytes / Math.pow(k, i)).toFixed(2)} ${sizes[i]}`;
+    }
+
+    function loadIndex() {
+      try {
+        const raw = localStorage.getItem(STORAGE_INDEX_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveIndex(items) {
+      localStorage.setItem(STORAGE_INDEX_KEY, JSON.stringify(items));
+      renderVault();
+    }
+
+    function init() {
+      const savedUrl = localStorage.getItem(STORAGE_WEBHOOK_KEY) || '';
+      webhookInput.value = savedUrl;
+      renderVault();
+    }
+
+    toggleWebhookBtn.addEventListener('click', () => {
+      const isHidden = webhookInput.type === 'password';
+      webhookInput.type = isHidden ? 'text' : 'password';
+      toggleWebhookBtn.textContent = isHidden ? 'Hide' : 'Show';
+    });
+
+    saveWebhookBtn.addEventListener('click', () => {
+      const url = webhookInput.value.trim();
+      if (!url.startsWith('https://discord.com/api/webhooks/') && !url.startsWith('https://discordapp.com/api/webhooks/')) {
+        showToast('Please enter a valid Discord Webhook URL.', 'error');
+        return;
+      }
+      localStorage.setItem(STORAGE_WEBHOOK_KEY, url);
+      showToast('Webhook URL saved locally.', 'success');
+    });
+
+    dropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropzone.classList.add('dragover');
+    });
+
+    dropzone.addEventListener('dragleave', () => {
+      dropzone.classList.remove('dragover');
+    });
+
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('dragover');
+      if (e.dataTransfer.files.length > 0) {
+        handleFileUpload(e.dataTransfer.files[0]);
+      }
+    });
+
+    fileInput.addEventListener('change', () => {
+      if (fileInput.files.length > 0) {
+        handleFileUpload(fileInput.files[0]);
+        fileInput.value = '';
+      }
+    });
+
+    async function handleFileUpload(file) {
+      const webhookUrl = (webhookInput.value || localStorage.getItem(STORAGE_WEBHOOK_KEY) || '').trim();
+      if (!webhookUrl) {
+        showToast('Save your Discord Webhook URL first.', 'error');
+        return;
+      }
+
+      const chunkSize = Number(chunkSizeSelect.value);
+      const totalChunks = Math.max(1, Math.ceil(file.size / chunkSize));
+      const caption = captionInput.value.trim();
+      const chunkUrls = [];
+
+      uploadProgressWrap.hidden = false;
+      uploadProgress.value = 0;
+      uploadStatusText.textContent = `Uploading 0 / ${totalChunks} parts...`;
+      uploadPercentText.textContent = '0%';
+
+      try {
+        for (let i = 0; i < totalChunks; i++) {
+          const start = i * chunkSize;
+          const end = Math.min(file.size, start + chunkSize);
+          const blob = file.slice(start, end);
+          const partName = totalChunks === 1 ? file.name : `${file.name}.part${i + 1}of${totalChunks}`;
+
+          const formData = new FormData();
+          const contentLines = [];
+          if (i === 0 && caption) contentLines.push(caption);
+          contentLines.push(`📦 **${file.name}** — Part ${i + 1}/${totalChunks} (${formatBytes(blob.size)})`);
+          formData.append('payload_json', JSON.stringify({ content: contentLines.join('\n') }));
+          formData.append('files[0]', blob, partName);
+
+          const postUrl = webhookUrl.includes('?') ? `${webhookUrl}&wait=true` : `${webhookUrl}?wait=true`;
+          const res = await fetch(postUrl, { method: 'POST', body: formData });
+          if (!res.ok) {
+            throw new Error(`Discord returned ${res.status}`);
+          }
+
+          const data = await res.json();
+          const attachmentUrl = data?.attachments?.[0]?.url;
+          if (!attachmentUrl) {
+            throw new Error('Missing attachment URL in Discord response.');
+          }
+          chunkUrls.push(attachmentUrl);
+
+          const pct = Math.round(((i + 1) / totalChunks) * 100);
+          uploadProgress.value = pct;
+          uploadStatusText.textContent = `Uploaded ${i + 1} / ${totalChunks} parts`;
+          uploadPercentText.textContent = `${pct}%`;
+        }
+
+        const items = loadIndex();
+        items.unshift({
+          id: crypto.randomUUID(),
+          name: file.name,
+          type: file.type || 'application/octet-stream',
+          size: file.size,
+          chunks: chunkUrls,
+          createdAt: new Date().toISOString()
+        });
+        saveIndex(items);
+        showToast(`Uploaded ${file.name} (${totalChunks} part${totalChunks > 1 ? 's' : ''}).`, 'success');
+      } catch (err) {
+        console.error(err);
+        showToast(`Upload failed: ${err.message}`, 'error');
+      }
+    }
+
+    async function fetchReassembledBlob(item, btn) {
+      const originalText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Fetching...';
+      try {
+        const buffers = [];
+        for (let i = 0; i < item.chunks.length; i++) {
+          btn.textContent = `Part ${i + 1}/${item.chunks.length}...`;
+          const res = await fetch(item.chunks[i]);
+          if (!res.ok) throw new Error(`Failed to fetch part ${i + 1} (${res.status})`);
+          buffers.push(await res.arrayBuffer());
+        }
+        return new Blob(buffers, { type: item.type });
+      } finally {
+        btn.disabled = false;
+        btn.textContent = originalText;
+      }
+    }
+
+    function getTypeLabel(mime) {
+      if (!mime) return 'FILE';
+      if (mime.startsWith('image/')) return 'IMG';
+      if (mime.startsWith('video/')) return 'VID';
+      if (mime.startsWith('audio/')) return 'AUD';
+      if (mime.includes('pdf')) return 'PDF';
+      if (mime.startsWith('text/')) return 'TXT';
+      return 'FILE';
+    }
+
+    function renderVault() {
+      const allItems = loadIndex();
+      const query = searchInput.value.trim().toLowerCase();
+      const sortBy = sortSelect.value;
+
+      let items = allItems.filter((item) =>
+        item.name.toLowerCase().includes(query) ||
+        (item.type || '').toLowerCase().includes(query)
+      );
+
+      items.sort((a, b) => {
+        switch (sortBy) {
+          case 'oldest':
+            return new Date(a.createdAt) - new Date(b.createdAt);
+          case 'name-asc':
+            return a.name.localeCompare(b.name);
+          case 'name-desc':
+            return b.name.localeCompare(a.name);
+          case 'size-desc':
+            return b.size - a.size;
+          case 'size-asc':
+            return a.size - b.size;
+          case 'newest':
+          default:
+            return new Date(b.createdAt) - new Date(a.createdAt);
+        }
+      });
+
+      fileCountBadge.textContent = query
+        ? `${items.length} of ${allItems.length} file${allItems.length === 1 ? '' : 's'}`
+        : `${allItems.length} file${allItems.length === 1 ? '' : 's'}`;
+      vaultList.innerHTML = '';
+
+      if (items.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-state';
+        empty.textContent = allItems.length === 0
+          ? 'No files uploaded yet. Select a file above to split and post it to Discord.'
+          : 'No files match your search.';
+        vaultList.appendChild(empty);
+        return;
+      }
+
+      for (const item of items) {
+        const card = document.createElement('div');
+        card.className = 'vault-item';
+
+        const info = document.createElement('div');
+        info.className = 'vault-info';
+        const headerRow = document.createElement('div');
+        headerRow.className = 'vault-header-row';
+        const typePill = document.createElement('span');
+        typePill.className = 'type-pill';
+        typePill.textContent = getTypeLabel(item.type);
+        const nameEl = document.createElement('div');
+        nameEl.className = 'vault-name';
+        nameEl.textContent = item.name;
+        headerRow.append(typePill, nameEl);
+
+        const metaEl = document.createElement('div');
+        metaEl.className = 'vault-meta';
+        metaEl.textContent = `${formatBytes(item.size)} • ${item.chunks.length} part${item.chunks.length > 1 ? 's' : ''} • ${new Date(item.createdAt).toLocaleString()}`;
+        info.append(headerRow, metaEl);
+
+        const actions = document.createElement('div');
+        actions.className = 'vault-actions';
+
+        const previewBtn = document.createElement('button');
+        previewBtn.type = 'button';
+        previewBtn.className = 'btn-primary';
+        previewBtn.textContent = item.type.startsWith('image/') ? 'Fetch Image' : 'Fetch & Preview';
+
+        const downloadBtn = document.createElement('button');
+        downloadBtn.type = 'button';
+        downloadBtn.textContent = 'Download';
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.type = 'button';
+        deleteBtn.className = 'btn-danger';
+        deleteBtn.textContent = 'Remove';
+
+        actions.append(previewBtn, downloadBtn, deleteBtn);
+        card.append(info, actions);
+
+        previewBtn.addEventListener('click', async () => {
+          const existing = card.querySelector('.preview-box');
+          if (existing) {
+            existing.remove();
+            return;
+          }
+          try {
+            const blob = await fetchReassembledBlob(item, previewBtn);
+            const url = URL.createObjectURL(blob);
+            const box = document.createElement('div');
+            box.className = 'preview-box';
+            if (item.type.startsWith('image/')) {
+              const img = document.createElement('img');
+              img.src = url;
+              img.alt = item.name;
+              box.appendChild(img);
+            } else if (item.type.startsWith('video/')) {
+              const video = document.createElement('video');
+              video.src = url;
+              video.controls = true;
+              box.appendChild(video);
+            } else {
+              const msg = document.createElement('p');
+              msg.textContent = `Reassembled ${item.name} (${formatBytes(blob.size)}). Click Download to save.`;
+              box.appendChild(msg);
+            }
+            card.appendChild(box);
+          } catch (err) {
+            showToast(`Fetch failed: ${err.message}`, 'error');
+          }
+        });
+
+        downloadBtn.addEventListener('click', async () => {
+          try {
+            const blob = await fetchReassembledBlob(item, downloadBtn);
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = item.name;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 10000);
+          } catch (err) {
+            showToast(`Download failed: ${err.message}`, 'error');
+          }
+        });
+
+        deleteBtn.addEventListener('click', () => {
+          const next = loadIndex().filter((x) => x.id !== item.id);
+          saveIndex(next);
+          showToast(`Removed ${item.name} from index.`, 'info');
+        });
+
+        vaultList.appendChild(card);
+      }
+    }
+
+    exportBtn.addEventListener('click', () => {
+      const data = JSON.stringify(loadIndex(), null, 2);
+      const blob = new Blob([data], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'discord_vault_index.json';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    });
+
+    importBtn.addEventListener('click', () => importFile.click());
+    importFile.addEventListener('change', async () => {
+      const file = importFile.files[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        if (!Array.isArray(parsed)) throw new Error('Invalid index format');
+        saveIndex(parsed);
+        showToast(`Imported ${parsed.length} file(s).`, 'success');
+      } catch (err) {
+        showToast(`Import failed: ${err.message}`, 'error');
+      } finally {
+        importFile.value = '';
+      }
+    });
+
+    searchInput.addEventListener('input', renderVault);
+    sortSelect.addEventListener('change', renderVault);
+
+    init();
+  </script>
+</body>
+</html>
