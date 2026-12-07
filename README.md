@@ -30,5 +30,5 @@ A lightweight, mobile-friendly, client-side web app that splits files into chunk
 3. shared index file (setup a database, maybe)
 4. edit files (name and content)
 5. better ui /ux intergration 
-6. able to send message (too lazy)
+6. able to custom message or text(too lazy)
 7.  Tutorial ?
