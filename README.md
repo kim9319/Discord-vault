@@ -2,6 +2,7 @@
 # [Discord Webhook Vault](https://kim9319.github.io/Discord-webhook/)
 
 > **Disclaimer:** This project was built **just for fun** as a personal experiment. It is not intended for production use, mission-critical backups, or bypassing platform limits. Use it at your own risk and always follow Discord's Terms of Service.
+This tool uses official Discord Webhooks for lightweight notifications and small backups. **Do not abuse this tool** to bypass file size limits (e.g., automated file chunking), spam requests, or use Discord as a mass cloud storage/CDN service. Doing so violates [Discord's Terms of Service](https://discord.com/terms) and Developer Policy, which can result in permanent account termination or IP bans. You are solely responsible for how you configure and use this software.
 
 A lightweight, mobile-friendly, client-side web app that splits files into chunks in your browser, uploads them via a Discord Webhook, and lets you fetch and reassemble them later.
 
