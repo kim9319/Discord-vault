@@ -13,11 +13,22 @@ A lightweight, mobile-friendly, client-side web app that splits files into chunk
 - **Index Export/Import:** Export and import `discord_vault_index.json` to move your file list between devices.
 
 ## Usage
-1. Open `web/index.html` in your browser (or host it on GitHub Pages / Netlify / Cloudflare Pages).
+1. Open `web/index.html` in your browser [Discord Webhook Vault](https://kim9319.github.io/Discord-webhook/)
 2. Paste your Discord Webhook URL in **Webhook Settings** and click **Save**.
 3. Select or drop a file to split and upload it.
 4. Use **Fetch Image** / **Download** under **Stored Files** to retrieve your file.
-
+5. The index file is stored locally so if you need to check the list of file please export index on the device if possible.
 ## Notes
 - Your Webhook URL and file index are stored locally in your browser's `localStorage`.
 - Never share your Webhook URL publicly—anyone with the URL can post to that Discord channel.
+
+
+## Goals 
+
+1. mobile integrations ✅
+2. able to select mutliple file ✅
+3. shared index file (setup a database, maybe)
+4. edit files (name and content)
+5. better ui /ux intergration 
+6. able to send message (too lazy)
+7.  Tutorial ?
